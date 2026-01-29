@@ -1,0 +1,52 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <ncurses.h>
+
+int main(int argc, char* argv[])
+{
+	int ch; /* To use EOF macro, 'int' type is needed instead of 'char' thype for caracter */
+	int index, count_char, count_line;
+    FILE *in, *out;
+
+    count_char = count_line = 0;
+
+	printf("Total count of input strings for \'%s\'command : %d\n", argv[0], argc);
+    for(index = 0; index < argc ; index++) {
+		printf("%d string : %s\n", index, argv[index]);
+	}
+	
+	in = fopen(argv[1],"r");
+	out = fopen(argv[2],"w");
+	if((in == NULL) || (out == NULL)) return -1;
+	
+    while((ch = getc(in)) != EOF) {
+		putc(ch, out);
+		count_char++;
+		if(ch == '\n') count_line++;
+	}
+		
+	printf("\nFile copy from \'%s\' to \'%s\' is completed.\n", argv[1], argv[2]);
+
+	printf("Total count of charaters in FILE is %d\nTotal count of line in FILE is %d\n\n"
+	, count_char, count_line);
+
+	fclose(in);
+	fclose(out);
+
+	printf("**************** Contents of copied File****************\n\n");
+
+	out = fopen(argv[2],"r");
+	if(out == NULL) return -1;
+
+
+	while((ch = getc(out)) != EOF) {
+		putchar(ch);
+	}
+
+    fclose(out);
+    
+    return 0;
+}
+
+
