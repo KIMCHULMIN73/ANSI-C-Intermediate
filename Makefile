@@ -5,7 +5,7 @@ all:
 	gcc -o  ./output/namecard  namecard.c  usrlib.c
 
 run:
-	./
+
 
 clean:
 	rm ./output/fcopy
