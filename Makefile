@@ -1,12 +1,17 @@
-default: all
+# directions for this Makefile
+#
+# 1) to build : make build TARGET=target name
+# 2) to run   : make run TARGET=target name
+# 3) to clean : make clean TARGET=target name
 
-all:
-	gcc -o  ./output/fcopy  fcopy.c  usrlib.c
-	gcc -o  ./output/namecard  namecard.c  usrlib.c
+
+default: build
+
+build:
+	gcc -o ./output/$(TARGET) $(TARGET).c usrlib.c
 
 run:
-
+	script -q -c "./output/$(TARGET)" /dev/null
 
 clean:
-	rm ./output/fcopy
-	rm ./output/namecard
+	rm ./output/$(TARGET)
