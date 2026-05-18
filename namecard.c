@@ -1,31 +1,42 @@
+/******************************************
+ **                                      **
+ **              name card               **
+ **                                      **
+ ******************************************
+ **              namecard.c              **
+ ******************************************
+ **          kimchulmin, 2026.5          **
+ ******************************************/
+
 #include "./usrlib.h"
 
-#define MAX_NODE	100
-#define STR_LEN		81 
-#define LF			10
-#define FIELD_LEN   30     
+#define MAX_NODE     100
+#define STR_LEN      81 
+#define LF           10
+#define FIELD_LEN    30     
 
 /*command set*/
-#define MAN		0	
-#define INPUT	1
-#define DELETE	2
-#define LIST	3
-#define SEEK	4
-#define SORT	5
-#define RENUM	6
-#define SAVE	7
-#define LOAD	8
-#define QUIT	99
+#define MAN        0
+#define INPUT      1
+#define DELETE     2
+#define LIST       3
+#define SEEK       4
+#define SORT       5
+#define RENUM      6
+#define SAVE       7
+#define LOAD       8
+#define QUIT       99
 
 /*search type*/
-#define NUMBER		1
-#define NAME		2
-#define GENDER		3
-#define AGE			4
-#define HOMETOWN	5
+#define NUMBER      1
+#define NAME        2
+#define GENDER      3
+#define AGE         4
+#define HOMETOWN    5
 
-struct node {
-	int number;
+struct node
+{
+    int number;
     char name[STR_LEN];
     char gender[2];
     char age[4];
@@ -56,95 +67,97 @@ struct node *sort_node(struct node *this_node, int *number, int fieldname, int d
 
 int main(int argc, char* argv[])
 {
-	int temp;
-	static int number, flag;
-	char command[STR_LEN];
-	static struct node init_node = {0, "", "", "", 0, "", &init_node, &init_node};
-	FILE *nc_file;
+    int temp;
+    static int number, flag;
+    char command[STR_LEN];
+    static struct node init_node = {0, "", "", "", 0, "", &init_node, &init_node};
+    FILE *nc_file;
 
     number = 0;
     flag = TRUE;
-	
-	printf ("********************************************************************\n");
-	printf ("*****                                                          *****\n");
-	printf ("*****                    Welcome to HR DB                      *****\n");
-	printf ("*****                                                          *****\n");
-	printf ("********************************************************************\n\n");
-    
-	while(flag){	
-		
-		nc_command("HR", command);
-						
-		switch (nc_com2int(command)) {
 
-			case MAN	: nc_manual();
-			              break;
+    printf ("********************************************************************\n");
+    printf ("*****                                                          *****\n");
+    printf ("*****                    Welcome to HR DB                      *****\n");
+    printf ("*****                                                          *****\n");
+    printf ("********************************************************************\n\n");
+
+    while(flag)
+    {	
+        nc_command("HR", command);
+
+        switch (nc_com2int(command))
+        {
+            case MAN    : nc_manual();
+                          break;
+
+            case INPUT  : printf("Current number of all nodes is %d\n", number);
+                          nc_input(&init_node, &number, DOWN);
+                          break;
 			              
-	        case INPUT	: printf("Current number of all nodes is %d\n", number);
-	                      nc_input(&init_node, &number, DOWN);
-			              break;
-			              
-			case DELETE	: printf("Current number of all nodes is %d\n", number);
-			              nc_delete(&init_node, &number);	              
-			              nc_input(nc_renum(&init_node, &number, DOWN), &number, UP);
-			              break;
-			              			                    
-			case LIST	: nc_list(&init_node);
-			              break;
-			              			                    
-			case SEEK	: printf("Input field name(number, name, gender, age, hometown) to seek\n");
-			              nc_command("DB", command);
-			              temp = nc_com2int(command);
-			              printf("Input field data wanna seek\n");
-			              nc_command("DB", command);
-			                        
-			              nc_seek(&init_node, command, temp);
-			              break;
-			              
-			case SORT	: printf("Input field name(number, name, gender, age, hometown) to sort\n");
-			              nc_command("DB", command);
-			              temp = nc_com2int(command);
-                          
+            case DELETE : printf("Current number of all nodes is %d\n", number);
+                          nc_delete(&init_node, &number);
+                          nc_input(nc_renum(&init_node, &number, DOWN), &number, UP);
+                          break;
+
+            case LIST   : nc_list(&init_node);
+                          break;
+
+            case SEEK   : printf("Input field name(number, name, gender, age, hometown) to seek\n");
+                          nc_command("DB", command);
+                          temp = nc_com2int(command);
+                          printf("Input field data wanna seek\n");
+                          nc_command("DB", command);
+                          nc_seek(&init_node, command, temp);
+                          break;
+
+            case SORT   : printf("Input field name(number, name, gender, age, hometown) to sort\n");
+                          nc_command("DB", command);
+                          temp = nc_com2int(command);
                           nc_sort(&init_node, &number, temp);
                           printf("data is sorted by %s\n", command);
+                          break;
+                          
+            case RENUM  : nc_renum(&init_node, &number, UP);
+                          break;
+
+            case SAVE   : printf("Input FILE name to save DB\n");
+                          nc_command("DB", command);
+                          nc_file = fopen(command, "w");
+                          if(nc_file == NULL)
+                              printf("No FILE to save DB\n");
+                          else if (nc_save(nc_file, &init_node, number))
+                              printf("DB is saved in FILE \'%s\' successfully\n", command);
+                          else
+                              printf("Fail to save DB\n");
+
+                          if(nc_file != NULL)
+                              fclose(nc_file);
 			              break;
 
-			case RENUM	: nc_renum(&init_node, &number, UP);
-			              break;
-			              			              
-			case SAVE	: printf("Input FILE name to save DB\n");
-			              nc_command("DB", command);
-			              nc_file = fopen(command, "w");
-			              if(nc_file == NULL)
-							  printf("No FILE to save DB\n");
-						  else if (nc_save(nc_file, &init_node, number))
-						      printf("DB is saved in FILE \'%s\' successfully\n", command);
-						  else
-						      printf("Fail to save DB\n");
-						  if(nc_file != NULL) fclose(nc_file);
-			              break;
-			              
-			case LOAD	: printf("Input FILE name to load DB\n");
-			              nc_command("DB", command);
-			              nc_file = fopen(command, "r");
-			              if(nc_file == NULL)
-							  printf("No FILE to load DB\n");
-						  else if (nc_load (nc_file, &init_node, &number))
-						      printf("DB is loaded to MEMORY from FILE \'%s\' successfully\n", command);
-						  else
-						      printf("Fail to load DB\n");
-						  if(nc_file != NULL) fclose(nc_file);
-			              break;
-			              
-			case QUIT	: flag = FALSE;
-		                  nc_quit(&init_node);
-			              break;
+            case LOAD   : printf("Input FILE name to load DB\n");
+                          nc_command("DB", command);
+                          nc_file = fopen(command, "r");
+                          if(nc_file == NULL)
+                              printf("No FILE to load DB\n");
+                          else if (nc_load (nc_file, &init_node, &number))
+                              printf("DB is loaded to MEMORY from FILE \'%s\' successfully\n", command);
+                          else
+                              printf("Fail to load DB\n");
 
-			default		: printf("no command supported\n");
-			              break;
-	    }
-	}
-	
+                          if(nc_file != NULL)
+                              fclose(nc_file);
+                          break;
+
+            case QUIT   : flag = FALSE;
+                          nc_quit(&init_node);
+                          break;
+
+            default     : printf("no command supported\n");
+                          break;
+        }
+    }
+
     printf("Ending of DB, Bye~\n");
 
     return SUCCESS;
@@ -152,43 +165,44 @@ int main(int argc, char* argv[])
 
 int nc_command(char* prompt, char *command)
 {
-	int i;
-	
-	printf("%s>",prompt);
-	fgets(command, STR_LEN-1, stdin);
-	
-	while( *(command) != LF ) command++;
-	*command = '\0';   
-	
-	return SUCCESS;
+    int i;
+
+    printf("%s>",prompt);
+    fgets(command, STR_LEN-1, stdin);
+
+    while( *(command) != LF ) command++;
+    *command = '\0';   
+
+    return SUCCESS;
 }
 
 int nc_com2int(char *command)
 {
-	int cmd;
+    int cmd;
 
-	if ( strcmp(command,"man") == 0) cmd = MAN;	
-	else if ( strcmp(command,"input") == 0)		cmd = INPUT;
-	else if ( strcmp(command,"delete") == 0)	cmd = DELETE;
-	else if ( strcmp(command,"list") == 0)		cmd = LIST;
-	else if ( strcmp(command,"seek") == 0)		cmd = SEEK;
-	else if ( strcmp(command,"sort") == 0)		cmd = SORT;
-	else if ( strcmp(command,"renum") == 0)		cmd = RENUM;
-	else if ( strcmp(command,"save") == 0)		cmd = SAVE;
-	else if ( strcmp(command,"load") == 0)		cmd = LOAD;
-	else if ( strcmp(command,"quit") == 0)		cmd = QUIT;
+    if ( strcmp(command,"man") == 0)            cmd = MAN;
 	
-	else if ( strcmp(command,"number") == 0)	cmd = NUMBER;
-	else if ( strcmp(command,"name") == 0)		cmd = NAME;
-	else if ( strcmp(command,"gender") == 0)	cmd = GENDER;
-	else if ( strcmp(command,"age") == 0)		cmd = AGE;
-	else if ( strcmp(command,"hometown") == 0)	cmd = HOMETOWN;
-	
-	else if ( strcmp(command,"up") == 0)		cmd = UP;
-	else if ( strcmp(command,"down") == 0)		cmd = DOWN;
-		
-	else cmd = 2 ^ sizeof(double);
-	
+    else if ( strcmp(command,"input") == 0)     cmd = INPUT;
+    else if ( strcmp(command,"delete") == 0)    cmd = DELETE;
+    else if ( strcmp(command,"list") == 0)      cmd = LIST;
+    else if ( strcmp(command,"seek") == 0)      cmd = SEEK;
+    else if ( strcmp(command,"sort") == 0)      cmd = SORT;
+    else if ( strcmp(command,"renum") == 0)     cmd = RENUM;
+    else if ( strcmp(command,"save") == 0)      cmd = SAVE;
+    else if ( strcmp(command,"load") == 0)      cmd = LOAD;
+    else if ( strcmp(command,"quit") == 0)      cmd = QUIT;
+
+    else if ( strcmp(command,"number") == 0)    cmd = NUMBER;
+    else if ( strcmp(command,"name") == 0)      cmd = NAME;
+    else if ( strcmp(command,"gender") == 0)    cmd = GENDER;
+    else if ( strcmp(command,"age") == 0)       cmd = AGE;
+    else if ( strcmp(command,"hometown") == 0)  cmd = HOMETOWN;
+
+    else if ( strcmp(command,"up") == 0)        cmd = UP;
+    else if ( strcmp(command,"down") == 0)      cmd = DOWN;
+
+    else cmd = 2 ^ sizeof(double);
+
     return cmd;
 }
 
@@ -212,83 +226,94 @@ int nc_input(struct node *this_node, int *number, int delete_flag)
 {
     int flag, count, limit;
     char command[STR_LEN];
-	struct node *i_node;
-	static struct node *j_node;
+    struct node *i_node;
+    static struct node *j_node;
 
-    if(delete_flag == UP) {
-		flag = FALSE;
-		j_node = this_node;
-	}
-    else if(delete_flag == DOWN) {
-		flag = TRUE;
-	}
-	
-	if( *number > DOWN ) count = *number;
-    else {count = 0; limit = abs(*number - DOWN);}
-		
-    while(flag) {
-        i_node = (struct node*)malloc(sizeof(struct node));
-        
-		i_node->this = i_node;
-		i_node->prev = this_node->this;
-		
-		if(count == 0) this_node->prev = i_node->this;
-        else j_node->prev = i_node->this;
-
-		j_node = i_node->this;
-		
-		count++; 
-
-		if( *number > DOWN ) {			
-        i_node->number = count;
-        nc_command("DB_name", i_node->name);
-        nc_command("DB_gender(M/F)", i_node->gender);   
-        nc_command("DB_age", i_node->age);
-        str2int(i_node->age, &(i_node->age_int));
-        nc_command("DB_hometown", i_node->hometown);	
-				
-        nc_command("DB", command);
-	    if(nc_com2int(command) != QUIT) flag = TRUE;
-	    else flag = FALSE;
-	    }
-	    else {
-			if (count >= limit) flag = FALSE;
-			else flag = TRUE;
-	    }
+    if(delete_flag == UP)
+    {
+        flag = FALSE;
+        j_node = this_node;
     }
-    
+    else if(delete_flag == DOWN)
+        flag = TRUE;
+
+    if( *number > DOWN )
+        count = *number;
+    else
+    {
+        count = 0;
+        limit = abs(*number - DOWN);
+    }
+
+    while(flag)
+    {
+        i_node = (struct node*)malloc(sizeof(struct node));
+
+        i_node->this = i_node;
+        i_node->prev = this_node->this;
+
+        if(count == 0)
+            this_node->prev = i_node->this;
+        else
+            j_node->prev = i_node->this;
+
+        j_node = i_node->this;
+        count++; 
+
+        if( *number > DOWN )
+        {
+            i_node->number = count;
+            nc_command("DB_name", i_node->name);
+            nc_command("DB_gender(M/F)", i_node->gender);
+            nc_command("DB_age", i_node->age);
+            str2int(i_node->age, &(i_node->age_int));
+            nc_command("DB_hometown", i_node->hometown);
+            nc_command("DB", command);
+            if(nc_com2int(command) != QUIT)
+                flag = TRUE;
+            else
+                flag = FALSE;
+        }
+        else
+        {
+            if (count >= limit)
+                flag = FALSE;
+            else
+                flag = TRUE;
+        }
+    }
+
     *number = count;
-	
-	return SUCCESS;
+
+    return SUCCESS;
 }
 
 /* REF. CODE : input & sort
-
 record *list;
 
 void alist(record *pt)
 {
-	record *current, *before;
-	
-	before = &list;
-	current = list.next;
-	
-	while( current != NULL && current->height < pt->height ) {
-		before = current;
-		current = current->next;
-	}
-	
-	pt->next = current;
-	before->next = pt;
-}
+    record *current, *before;
 
+    before = &list;
+    current = list.next;
+
+    while( current != NULL && current->height < pt->height )
+    {
+        before = current;
+        current = current->next;
+    }
+
+    pt->next = current;
+    before->next = pt;
+}
 */
 
 int nc_delete(struct node *this_node, int *number)
 {
-	int fieldname, count, temp;
-	char *fielddata, command[STR_LEN];
-	struct node *i_node, *j_node, *temp_ptr;
+    int fieldname, count, temp;
+    char *fielddata, command[STR_LEN];
+    struct node *i_node, *j_node, *temp_ptr;
 
     printf("Input field name(number, name, gender, age, hometown) to delete\n");
     nc_command("DB", command);
@@ -298,67 +323,81 @@ int nc_delete(struct node *this_node, int *number)
     fielddata = command;
     
     count = *number;
-			             
-    switch (fieldname) { 
-	    case NUMBER	: str2int(fielddata,&temp);
-	                  for( i_node = this_node->prev ; i_node->this != this_node->this ; i_node = i_node->prev )
-	                      if ( i_node->number == temp ) {
-	                          for ( j_node = i_node-> prev ; j_node != i_node->this ; j_node = j_node->prev)
-	                              if(j_node->prev == i_node->this) temp_ptr = j_node;    
-	                          temp_ptr->prev = (temp_ptr->prev)->prev;
-	                          free(i_node);
-	                          count--;
-                              }
-	                      break;
-	                      
-	    case NAME		: for( i_node = this_node->prev ; i_node->this != this_node->this ; i_node = i_node->prev )
-	                          if ( strcmp(i_node->name, fielddata) == 0 ) {
-	                              for ( j_node = i_node-> prev ; j_node != i_node->this ; j_node = j_node->prev)
-	                                  if(j_node->prev == i_node->this) temp_ptr = j_node;    
-	                              temp_ptr->prev = (temp_ptr->prev)->prev;
-	                              free(i_node);
-	                              count--;
-							  }
-	                      break;
-	                      
-	    case GENDER		: for( i_node = this_node->prev ; i_node->this != this_node->this ; i_node = i_node->prev )
-	                          if ( strcmp(i_node->gender, fielddata) == 0 ) {
-	                              for ( j_node = i_node-> prev ; j_node != i_node->this ; j_node = j_node->prev)
-	                                  if(j_node->prev == i_node->this) temp_ptr = j_node;    
-	                              temp_ptr->prev = (temp_ptr->prev)->prev;
-	                              free(i_node);
-	                              count--;
-							  }
-	                      break;
-	                      
-	    case AGE		: for( i_node = this_node->prev ; i_node->this != this_node->this ; i_node = i_node->prev )
-	                          if ( strcmp(i_node->age, fielddata) == 0 ) {
-	                              for ( j_node = i_node-> prev ; j_node != i_node->this ; j_node = j_node->prev)
-	                                  if(j_node->prev == i_node->this) temp_ptr = j_node;    
-	                              temp_ptr->prev = (temp_ptr->prev)->prev;
-	                              free(i_node);
-	                              count--;
-							  }
-	                      break;
-	                      
-	    case HOMETOWN	: for( i_node = this_node->prev ; i_node->this != this_node->this ; i_node = i_node->prev )
-	                          if ( strcmp(i_node->hometown, fielddata) == 0 ) {
-	                              for ( j_node = i_node-> prev ; j_node != i_node->this ; j_node = j_node->prev)
-	                                  if(j_node->prev == i_node->this) temp_ptr = j_node;    
-	                              temp_ptr->prev = (temp_ptr->prev)->prev;
-	                              free(i_node);
-	                              count--;
-							  }
-	                      break;
-	                      
-	    default			: printf("no data node to delete\n");
-	                      break;	                    	                    
+
+    switch (fieldname)
+    {
+        case NUMBER    : str2int(fielddata,&temp);
+                         for( i_node = this_node->prev ; i_node->this != this_node->this ; i_node = i_node->prev )
+                             if ( i_node->number == temp )
+                             {
+                                 for ( j_node = i_node-> prev ; j_node != i_node->this ; j_node = j_node->prev)
+                                     if(j_node->prev == i_node->this)
+                                         temp_ptr = j_node;
+                                 temp_ptr->prev = (temp_ptr->prev)->prev;
+                                 free(i_node);
+                                 count--;
+                             }
+            break;
+
+        case NAME      : for( i_node = this_node->prev ; i_node->this != this_node->this ; i_node = i_node->prev )
+                             if ( strcmp(i_node->name, fielddata) == 0 )
+                             {
+                                 for ( j_node = i_node-> prev ; j_node != i_node->this ; j_node = j_node->prev)
+                                     if(j_node->prev == i_node->this)
+                                         temp_ptr = j_node;
+                                 temp_ptr->prev = (temp_ptr->prev)->prev;
+                                 free(i_node);
+                                 count--;
+                             }
+                         break;
+
+        case GENDER    : for( i_node = this_node->prev ; i_node->this != this_node->this ; i_node = i_node->prev )
+                             if ( strcmp(i_node->gender, fielddata) == 0 )
+                             {
+                                 for ( j_node = i_node-> prev ; j_node != i_node->this ; j_node = j_node->prev)
+                                     if(j_node->prev == i_node->this)
+                                         temp_ptr = j_node;
+                                 temp_ptr->prev = (temp_ptr->prev)->prev;
+                                 free(i_node);
+                                 count--;
+                             }
+                         break;
+
+        case AGE       : for( i_node = this_node->prev ; i_node->this != this_node->this ; i_node = i_node->prev )
+                             if ( strcmp(i_node->age, fielddata) == 0 )
+                             {
+                                 for ( j_node = i_node-> prev ; j_node != i_node->this ; j_node = j_node->prev)
+                                     if(j_node->prev == i_node->this)
+                                         temp_ptr = j_node;    
+                                 temp_ptr->prev = (temp_ptr->prev)->prev;
+                                 free(i_node);
+                                 count--;
+                             }
+                         break;
+
+        case HOMETOWN  : for( i_node = this_node->prev ; i_node->this != this_node->this ; i_node = i_node->prev )
+                             if ( strcmp(i_node->hometown, fielddata) == 0 )
+                             {
+                                 for ( j_node = i_node-> prev ; j_node != i_node->this ; j_node = j_node->prev)
+                                     if(j_node->prev == i_node->this)
+                                         temp_ptr = j_node;    
+                                 temp_ptr->prev = (temp_ptr->prev)->prev;
+                                 free(i_node);
+                                 count--;
+                             }
+                         break;
+
+        default        : printf("no data node to delete\n");
+                         break;
     }
 
     *number = count;
-    
-	return SUCCESS;
+
+    return SUCCESS;
 }
+
+
+//----------------------------------------------------------------------------------------------------------------
 
 int nc_list(struct node *this_node)
 {
