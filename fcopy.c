@@ -29,14 +29,14 @@ int main(int argc, char* argv[])
     out = fopen(argv[2],"w");
     if((in == NULL) || (out == NULL))
         return -1;
-	
+
     while((ch = getc(in)) != EOF)
     {
         putc(ch, out);
         count_char++;
         if(ch == '\n') count_line++;
     }
-	
+
     printf("\nFile copy from \'%s\' to \'%s\' is completed.\n", argv[1], argv[2]);
 
     printf("Total count of charaters in FILE is %d\nTotal count of line in FILE is %d\n\n"
