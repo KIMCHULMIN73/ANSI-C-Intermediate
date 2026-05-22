@@ -633,103 +633,126 @@ int sort_condition(struct node *i_node, struct node *j_node, int fieldname, int 
                               else
                                   condition = FALSE;
                           }
-				          else if(direction == DOWN)
-				          {
-					          if(i_node->number < j_node->number) condition = TRUE;
-					          else condition = FALSE;
-				          }
-				          else condition = FALSE;
-	      
-		                  break;
-	                      
-        case NAME		: if(direction == UP)
-	                      {
-							  if(strcmp(i_node->name, j_node->name) > 0) condition = TRUE;
-							  else condition = FALSE;
-						  }
-				          else if(direction == DOWN)
-				          {
-					          if(strcmp(i_node->name, j_node->name) < 0) condition = TRUE;
-					          else condition = FALSE;
-				          }
-				          else condition = FALSE;
-	                                
-	                      break;
-	                      
-	    case GENDER		: if(direction == UP)
-	                      {
-							  if(strcmp(i_node->gender, j_node->gender) > 0) condition = TRUE;
-							  else condition = FALSE;
-						  }
-				          else if(direction == DOWN)
-				          {
-					          if(strcmp(i_node->gender, j_node->gender) < 0) condition = TRUE;
-					          else condition = FALSE;
-				          }
-				          else condition = FALSE;
-				          
-	                      break;
-	                      
-	    case AGE		: if(direction == UP)
-	                      {
-							  if(strcmp(i_node->age, j_node->age) > 0) condition = TRUE;
-							  else condition = FALSE;
-						  }
-				          else if(direction == DOWN)
-				          {
-					          if(strcmp(i_node->age, j_node->age) < 0) condition = TRUE;
-					          else condition = FALSE;
-				          }
-				          else condition = FALSE;
-	                     
-	                      break;
-	                      
-	    case HOMETOWN	: if(direction == UP)
-	                      {
-							  if(strcmp(i_node->hometown, j_node->hometown) > 0) condition = TRUE;
-							  else condition = FALSE;
-						  }
-				          else if(direction == DOWN)
-				          {
-					          if(strcmp(i_node->hometown, j_node->hometown) < 0) condition = TRUE;
-					          else condition = FALSE;
-				          }
-				          else condition = FALSE;
-	                      
-	                      break;
-	                      
-	    default			: printf("no sort\n");
-	                      condition = FALSE;
-	                      break;
-	}
-	
+                          else if(direction == DOWN
+                          {
+                              if(i_node->number < j_node->number)
+                                  condition = TRUE;
+                              else
+                                  condition = FALSE;
+                          }
+                          else
+                              condition = FALSE;
+
+                          break;
+
+        case NAME       : if(direction == UP)
+                          {
+                              if(strcmp(i_node->name, j_node->name) > 0)
+                                  condition = TRUE;
+                              else
+                                  condition = FALSE;
+                          }
+                          else if(direction == DOWN)
+                          {
+                              if(strcmp(i_node->name, j_node->name) < 0)
+                                  condition = TRUE;
+                              else
+                                  condition = FALSE;
+                          }
+                          else
+                              condition = FALSE;
+
+                          break;
+
+        case GENDER     : if(direction == UP)
+                          {
+                              if(strcmp(i_node->gender, j_node->gender) > 0)
+                                  condition = TRUE;
+                              else
+                                  condition = FALSE;
+                          }
+                          else if(direction == DOWN)
+                          {
+                              if(strcmp(i_node->gender, j_node->gender) < 0)
+                                  condition = TRUE;
+                              else
+                                  condition = FALSE;
+                          }
+                          else
+                              condition = FALSE;
+
+                          break;
+
+        case AGE        : if(direction == UP)
+                          {
+                              if(strcmp(i_node->age, j_node->age) > 0)
+                                  condition = TRUE;
+                              else
+                                  condition = FALSE;
+                          }
+                          else if(direction == DOWN)
+                          {
+                              if(strcmp(i_node->age, j_node->age) < 0)
+                                  condition = TRUE;
+                              else
+                                  condition = FALSE;
+                          }
+                          else
+                              condition = FALSE;
+
+                          break;
+
+        case HOMETOWN   : if(direction == UP)
+                          {
+                              if(strcmp(i_node->hometown, j_node->hometown) > 0)
+                                  condition = TRUE;
+                              else
+                                  condition = FALSE;
+                          }
+                          else if(direction == DOWN)
+                          {
+                              if(strcmp(i_node->hometown, j_node->hometown) < 0)
+                                  condition = TRUE;
+                              else
+                                  condition = FALSE;
+                          }
+                          else
+                              condition = FALSE;
+
+                          break;
+
+        default         : printf("no sort\n");
+                          condition = FALSE;
+                          break;
+    }
+
     return condition;
-}		
+}
 
 int swap_node(struct node *node_a, struct node *node_b)
 {
     struct node temp_node; 
-				
-	temp_node.number = node_a->number;
-	strcpy(temp_node.name, node_a->name);
-	strcpy(temp_node.gender, node_a->gender);
-	strcpy(temp_node.age, node_a->age);
-	temp_node.age_int = node_a->age_int;
-	strcpy(temp_node.hometown, node_a->hometown);
-				
-	node_a->number = node_b->number;
-	strcpy(node_a->name, node_b->name);
-	strcpy(node_a->gender, node_b->gender);
-	strcpy(node_a->age, node_b->age);
-	node_a->age_int = node_b->age_int;
-	strcpy(node_a->hometown, node_b->hometown);
-				
-	node_b->number = temp_node.number;
-	strcpy(node_b->name, temp_node.name);
-	strcpy(node_b->gender, temp_node.gender);
-	strcpy(node_b->age, temp_node.age);
-	node_b->age_int = temp_node.age_int;
-	strcpy(node_b->hometown, temp_node.hometown);
-	
-	return SUCCESS;
+
+    temp_node.number = node_a->number;
+    strcpy(temp_node.name, node_a->name);
+    strcpy(temp_node.gender, node_a->gender);
+    strcpy(temp_node.age, node_a->age);
+    temp_node.age_int = node_a->age_int;
+    strcpy(temp_node.hometown, node_a->hometown);
+
+    node_a->number = node_b->number;
+    strcpy(node_a->name, node_b->name);
+    strcpy(node_a->gender, node_b->gender);
+    strcpy(node_a->age, node_b->age);
+    node_a->age_int = node_b->age_int;
+    strcpy(node_a->hometown, node_b->hometown);
+
+    node_b->number = temp_node.number;
+    strcpy(node_b->name, temp_node.name);
+    strcpy(node_b->gender, temp_node.gender);
+    strcpy(node_b->age, temp_node.age);
+    node_b->age_int = temp_node.age_int;
+    strcpy(node_b->hometown, temp_node.hometown);
+
+    return SUCCESS;
 }
