@@ -11,11 +11,11 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <ncurses.h>
+#include <ncurses.h>    // curse 기반 텍스트 그래픽 처리용 라이브러리
 
 int main(int argc, char* argv[])
 {
-    int ch; /* To use EOF macro, 'int' type is needed instead of 'char' thype for caracter */
+    int ch;    // To use EOF macro, 'int' type is needed instead of 'char' thype for caracter
     int index, count_char, count_line;
     FILE *in, *out;
 
