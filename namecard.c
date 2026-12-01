@@ -396,182 +396,146 @@ int nc_delete(struct node *this_node, int *number)
     return SUCCESS;
 }
 
+
+//----------------------------------------------------------------------------------------------------------------
+
 int nc_list(struct node *this_node)
 {
-    int i;
-    struct node *i_node;
-
-    for (i = 0 ; i < 3 ; i++)
-        putch('\n');	
-
-    printf ("  NUM            Name           Gender     Age          Hometown          \n");
-    printf ("----------------------------------------------------------------------------\n");
-
-    for( i_node = this_node->prev ; i_node->this != this_node->this ; i_node = i_node->prev )
-        show_node(i_node);
-
-    return SUCCESS;
+	int i;
+	struct node *i_node;
+		
+	for (i = 0 ; i < 3 ; i++) putch('\n');	
+	printf ("  NUM            Name           Gender     Age          Hometown          \n");
+	printf ("----------------------------------------------------------------------------\n");
+	
+	for( i_node = this_node->prev ; i_node->this != this_node->this ; i_node = i_node->prev ) show_node(i_node);
+	                                        
+	return SUCCESS;
 }
 
 int nc_seek(struct node *this_node, char *fielddata, int fieldname)
 {
-    int i, temp, data = 0;
-    struct node *i_node;
+	int i, temp, data = 0;
+	struct node *i_node;
+    
+	for( i_node = this_node->prev ; i_node->this != this_node->this ; i_node = i_node->prev ) {
+	    switch (fieldname) { 
+	        case NUMBER	: str2int(fielddata,&temp);
+	                          if ( i_node->number == temp ) { show_node(i_node); data++; }
+	                          break;
+	                      
+	        case NAME		: if ( strcmp(i_node->name, fielddata) == 0 ) { show_node(i_node); data++; }
+	                          break;
+	                      
+	        case GENDER		: if ( strcmp(i_node->gender, fielddata) == 0 ) { show_node(i_node); data++; }
+	                          break;
+	                      
+	        case AGE		: if ( strcmp(i_node->age, fielddata) == 0 ) { show_node(i_node); data++; }
+	                          break;
+	                      
+	        case HOMETOWN	: if ( strcmp(i_node->hometown, fielddata) == 0 ) { show_node(i_node); data++; }
+	                          break;
+	                      
+	        default			: break;	                    	                    
+	    }
+	}
 
-    for( i_node = this_node->prev ; i_node->this != this_node->this ; i_node = i_node->prev )
-    {
-        switch (fieldname)
-        { 
-            case NUMBER    : str2int(fielddata,&temp);
-                             if ( i_node->number == temp )
-                             {
-                                 show_node(i_node);
-                                 data++;
-                             }
-                             break;
-
-            case NAME      : if ( strcmp(i_node->name, fielddata) == 0 )
-                             {
-                                 show_node(i_node);
-                                 data++;
-                             }
-                             break;
-
-            case GENDER    : if ( strcmp(i_node->gender, fielddata) == 0 )
-                             {
-                                 show_node(i_node);
-                                 data++;
-                             }
-                             break;
-
-            case AGE       : if ( strcmp(i_node->age, fielddata) == 0 )
-                             {
-                                 show_node(i_node);
-                                 data++;
-                             }
-                             break;
-
-            case HOMETOWN  : if ( strcmp(i_node->hometown, fielddata) == 0 )
-                             {
-                                 show_node(i_node);
-                                 data++;
-                             }
-                             break;
-
-            default        : break;
-        }
-    }
-
-    if(data)
-        return SUCCESS;
-    else
-    {
-        printf("no data are founded\n");
-        return FAIL;
-    }
+	if(data) return SUCCESS;
+	else {
+		printf("no data are founded\n");
+		return FAIL;
+	}
 }
 
 int nc_sort(struct node *this_node, int *number, int fieldname)
 {
-    int i, temp, data = 0;
-    struct node *i_node;
-    char command[STR_LEN];
-
-    printf("Input \'up\' or \'down\' to sort direction\n");
+	int i, temp, data = 0;
+	struct node *i_node;
+	char command[STR_LEN];
+	
+	printf("Input \'up\' or \'down\' to sort direction\n");
     nc_command("DB", command);
 
     nc_input(sort_node(this_node, number, fieldname, nc_com2int(command)), number, UP);
 
-    return SUCCESS;
+	return SUCCESS;
 }
 
 struct node *nc_renum(struct node *this_node, int *number, int flag)
 {
-    int count;
-    struct node *i_node,*rtn_node;
-
-    count = 0;
-
-    for( i_node = this_node->prev ; i_node->this != this_node->this ; i_node = i_node->prev )
-    {
-        if (flag == UP) i_node->number = ++count;
-        rtn_node = i_node;
-    }
-
+	int count;
+	struct node *i_node,*rtn_node;
+	
+	count = 0;
+	
+	for( i_node = this_node->prev ; i_node->this != this_node->this ; i_node = i_node->prev ) {
+	    if (flag == UP) i_node->number = ++count;
+	    rtn_node = i_node;
+	}
+	      
     return rtn_node;
 }
 
 int nc_save(FILE *nc_file, struct node *this_node, int number)
 {
-    int rtn;
-    char ch, *str, num_str[10];
-    struct node *i_node;
-
-    if (nc_file != NULL && this_node != NULL)
-        rtn = SUCCESS; 
-    else
-    {
-        rtn = FAIL;
-        goto EXIT;
-    }
-
+	int rtn;
+	char ch, *str, num_str[10];
+	struct node *i_node;
+	
+	if (nc_file != NULL && this_node != NULL) rtn = SUCCESS; 
+	else { rtn = FAIL; goto EXIT; }
+	    
     int2str(number, num_str);
     putstr(nc_file, num_str);   
 
-    for( i_node = this_node->prev ; i_node->this != this_node->this ; i_node = i_node->prev )
-    {
+	for( i_node = this_node->prev ; i_node->this != this_node->this ; i_node = i_node->prev ) {
         int2str(i_node->number, num_str);
-        putstr(nc_file, num_str);
-        putstr(nc_file, i_node->name);
-        putstr(nc_file, i_node->gender);
-        putstr(nc_file, i_node->age);
-        int2str(i_node->age_int, num_str);
-        putstr(nc_file, num_str);
-        putstr(nc_file, i_node->hometown);
-    }
-
+		putstr(nc_file, num_str);
+		putstr(nc_file, i_node->name);
+		putstr(nc_file, i_node->gender);
+		putstr(nc_file, i_node->age);
+		int2str(i_node->age_int, num_str);
+		putstr(nc_file, num_str);
+		putstr(nc_file, i_node->hometown);
+	}
+	
 EXIT :
     return rtn;
 }
 
 int nc_load (FILE *nc_file, struct node *this_node, int *number)
 {
-    int rtn, temp;
-    char ch, *str, num_str[10];
-    struct node *i_node, *j_node;
-
-    if (nc_file != NULL && this_node != NULL) rtn = SUCCESS; 
-    else
-    {
-        rtn = FAIL;
-        goto EXIT;
-    }
-
+	int rtn, temp;
+	char ch, *str, num_str[10];
+	struct node *i_node, *j_node;
+	
+	if (nc_file != NULL && this_node != NULL) rtn = SUCCESS; 
+	else { rtn = FAIL; goto EXIT; }
+	
     getstr(nc_file, num_str);
     str2int(num_str, &temp);
     
-    if ( temp != *number )
-    {
-        printf("# of nodes from FILE : %dEA , but that in memory : %dEA\n", temp, *number);
-        temp = DOWN - temp;
-        nc_quit(this_node);
+    if ( temp != *number ) {
+		printf("# of nodes from FILE : %dEA , but that in memory : %dEA\n", temp, *number);
+		temp = DOWN - temp;
+		nc_quit(this_node);
         nc_input(this_node, &temp, DOWN);
         *number = temp;
-    }
-    else
-        printf("# of nodes : %dEA\n", temp);
+	}
+    else {
+		printf("# of nodes : %dEA\n", temp);
+	}
 
-    for( i_node = this_node->prev ; i_node->this != this_node->this ; i_node = i_node->prev )
-    {
-        getstr(nc_file, num_str);
+	for( i_node = this_node->prev ; i_node->this != this_node->this ; i_node = i_node->prev ) {
+		getstr(nc_file, num_str);
         str2int(num_str, &i_node->number);
-        getstr(nc_file, i_node->name);
-        getstr(nc_file, i_node->gender);
-        getstr(nc_file, i_node->age);
-        getstr(nc_file, num_str);
+		getstr(nc_file, i_node->name);
+		getstr(nc_file, i_node->gender);
+		getstr(nc_file, i_node->age);
+		getstr(nc_file, num_str);
         str2int(num_str, &i_node->age_int);
-        getstr(nc_file, i_node->hometown);
-    }
+		getstr(nc_file, i_node->hometown);
+	}
 
 EXIT :
     return rtn;
@@ -579,180 +543,177 @@ EXIT :
 
 int nc_quit(struct node *this_node)
 {
-    struct node *i_node;
+	struct node *i_node;
 
-    for( i_node = this_node->prev ; i_node->this != this_node->this ; i_node = i_node->prev )
-        free(i_node);
-
-    return SUCCESS;
+	for( i_node = this_node->prev ; i_node->this != this_node->this ; i_node = i_node->prev ) free(i_node);
+	
+	return SUCCESS;
 }
 
 int show_node(struct node *this_node) 
 {
-    int i;
-    float space;
-    struct node *i_node;
+	int i;
+	float space;
+	struct node *i_node;
+	
+	i_node = this_node;
 
-    i_node = this_node;
+	printf("%5d", i_node->number);
+	
+	space = (float)strlen(i_node->name)/2;	
+	space = (FIELD_LEN/2-space) ? (FIELD_LEN/2-space) : 0 ; 	
+	for (i = 0 ; i < (int)space ; i++) putch(' ');
+	
+	printf("%s", i_node->name);
 
-    printf("%5d", i_node->number);
+	space = ( (int)space % 2 ) ? space++ : space;	
+	for (i = 0 ; i < space ; i++) putch(' ');  
+	 
+	printf("%s", i_node->gender);
+	
+	for (i = 0 ; i < 7 ; i++) putch(' ');
+	
+	printf("%3d", i_node->age_int);
+	    
+	space = (float)strlen(i_node->hometown)/2;
+	space = (FIELD_LEN/2-space) ? (FIELD_LEN/2-space) : 0 ; 			
+	for (i = 0 ; i < (int)space ; i++) putch(' ');
+		
+	printf("%s", i_node->hometown);
 
-    space = (float)strlen(i_node->name)/2;
-    space = (FIELD_LEN/2-space) ? (FIELD_LEN/2-space) : 0 ;
-    for (i = 0 ; i < (int)space ; i++)
- 
-    for( i_node = this_node->prev, i_count = 0 ; i_node->this != this_node->this ; i_node = i_node->prev, i_count++ )
-        last_node = i_node;
-    last_node->prev = this_node->prev;
+	putch('\n');	
+	                                        
+	return SUCCESS;
+}	
 
-    for( i_node = last_node->prev, i_count = 0, temp_num = (*number-1) ; i_count < (*number-1) ; i_node = i_node->prev, i_count++, temp_num--)
-    {
-        for ( j_node = i_node-> prev, j_count = 0 ; j_count < temp_num ; j_node = j_node->prev, j_count++)
-            if(sort_condition(i_node, j_node, fieldname, direction))
-                swap_node(i_node, j_node);
-    }
+struct node *sort_node(struct node *this_node, int *number, int fieldname, int direction)
+{
+	int i_count, j_count, temp_num, condition;
+	struct node *i_node, *j_node, *last_node, *rtn_node;
 
-    last_node->prev = this_node->this;
+	for( i_node = this_node->prev, i_count = 0 ; i_node->this != this_node->this ; i_node = i_node->prev, i_count++ ) last_node = i_node;		
+	last_node->prev = this_node->prev;
 
-    for( i_node = this_node->prev ; i_node->this != this_node->this ; i_node = i_node->prev )
-        rtn_node = i_node;
+    for( i_node = last_node->prev, i_count = 0, temp_num = (*number-1) ; i_count < (*number-1) ; i_node = i_node->prev, i_count++, temp_num--) {		
+        for ( j_node = i_node-> prev, j_count = 0 ; j_count < temp_num ; j_node = j_node->prev, j_count++) {            
+			if(sort_condition(i_node, j_node, fieldname, direction)) swap_node(i_node, j_node);
+		}
+	}
 
+    last_node->prev = this_node->this;	
+	
+	for( i_node = this_node->prev ; i_node->this != this_node->this ; i_node = i_node->prev ) rtn_node = i_node;
+	      
     return rtn_node;
 }
 
 int sort_condition(struct node *i_node, struct node *j_node, int fieldname, int direction)
 {
-    int condition;
-
-    switch (fieldname)
-    {
-        case NUMBER     : if(direction == UP)
-                          {
-                              if(i_node->number > j_node->number)
-                                  condition = TRUE;
-                              else
-                                  condition = FALSE;
-                          }
-                          else if(direction == DOWN
-                          {
-                              if(i_node->number < j_node->number)
-                                  condition = TRUE;
-                              else
-                                  condition = FALSE;
-                          }
-                          else
-                              condition = FALSE;
-
-                          break;
-
-        case NAME       : if(direction == UP)
-                          {
-                              if(strcmp(i_node->name, j_node->name) > 0)
-                                  condition = TRUE;
-                              else
-                                  condition = FALSE;
-                          }
-                          else if(direction == DOWN)
-                          {
-                              if(strcmp(i_node->name, j_node->name) < 0)
-                                  condition = TRUE;
-                              else
-                                  condition = FALSE;
-                          }
-                          else
-                              condition = FALSE;
-
-                          break;
-
-        case GENDER     : if(direction == UP)
-                          {
-                              if(strcmp(i_node->gender, j_node->gender) > 0)
-                                  condition = TRUE;
-                              else
-                                  condition = FALSE;
-                          }
-                          else if(direction == DOWN)
-                          {
-                              if(strcmp(i_node->gender, j_node->gender) < 0)
-                                  condition = TRUE;
-                              else
-                                  condition = FALSE;
-                          }
-                          else
-                              condition = FALSE;
-
-                          break;
-
-        case AGE        : if(direction == UP)
-                          {
-                              if(strcmp(i_node->age, j_node->age) > 0)
-                                  condition = TRUE;
-                              else
-                                  condition = FALSE;
-                          }
-                          else if(direction == DOWN)
-                          {
-                              if(strcmp(i_node->age, j_node->age) < 0)
-                                  condition = TRUE;
-                              else
-                                  condition = FALSE;
-                          }
-                          else
-                              condition = FALSE;
-
-                          break;
-
-        case HOMETOWN   : if(direction == UP)
-                          {
-                              if(strcmp(i_node->hometown, j_node->hometown) > 0)
-                                  condition = TRUE;
-                              else
-                                  condition = FALSE;
-                          }
-                          else if(direction == DOWN)
-                          {
-                              if(strcmp(i_node->hometown, j_node->hometown) < 0)
-                                  condition = TRUE;
-                              else
-                                  condition = FALSE;
-                          }
-                          else
-                              condition = FALSE;
-
-                          break;
-
-        default         : printf("no sort\n");
-                          condition = FALSE;
-                          break;
-    }
-
+	int condition;
+	
+	switch (fieldname) { 
+	    case NUMBER		: if(direction == UP)
+	                      {
+							  if(i_node->number > j_node->number) condition = TRUE;
+							  else condition = FALSE;
+						  }
+				          else if(direction == DOWN)
+				          {
+					          if(i_node->number < j_node->number) condition = TRUE;
+					          else condition = FALSE;
+				          }
+				          else condition = FALSE;
+	      
+		                  break;
+	                      
+        case NAME		: if(direction == UP)
+	                      {
+							  if(strcmp(i_node->name, j_node->name) > 0) condition = TRUE;
+							  else condition = FALSE;
+						  }
+				          else if(direction == DOWN)
+				          {
+					          if(strcmp(i_node->name, j_node->name) < 0) condition = TRUE;
+					          else condition = FALSE;
+				          }
+				          else condition = FALSE;
+	                                
+	                      break;
+	                      
+	    case GENDER		: if(direction == UP)
+	                      {
+							  if(strcmp(i_node->gender, j_node->gender) > 0) condition = TRUE;
+							  else condition = FALSE;
+						  }
+				          else if(direction == DOWN)
+				          {
+					          if(strcmp(i_node->gender, j_node->gender) < 0) condition = TRUE;
+					          else condition = FALSE;
+				          }
+				          else condition = FALSE;
+				          
+	                      break;
+	                      
+	    case AGE		: if(direction == UP)
+	                      {
+							  if(strcmp(i_node->age, j_node->age) > 0) condition = TRUE;
+							  else condition = FALSE;
+						  }
+				          else if(direction == DOWN)
+				          {
+					          if(strcmp(i_node->age, j_node->age) < 0) condition = TRUE;
+					          else condition = FALSE;
+				          }
+				          else condition = FALSE;
+	                     
+	                      break;
+	                      
+	    case HOMETOWN	: if(direction == UP)
+	                      {
+							  if(strcmp(i_node->hometown, j_node->hometown) > 0) condition = TRUE;
+							  else condition = FALSE;
+						  }
+				          else if(direction == DOWN)
+				          {
+					          if(strcmp(i_node->hometown, j_node->hometown) < 0) condition = TRUE;
+					          else condition = FALSE;
+				          }
+				          else condition = FALSE;
+	                      
+	                      break;
+	                      
+	    default			: printf("no sort\n");
+	                      condition = FALSE;
+	                      break;
+	}
+	
     return condition;
-}
+}		
 
 int swap_node(struct node *node_a, struct node *node_b)
 {
     struct node temp_node; 
-
-    temp_node.number = node_a->number;
-    strcpy(temp_node.name, node_a->name);
-    strcpy(temp_node.gender, node_a->gender);
-    strcpy(temp_node.age, node_a->age);
-    temp_node.age_int = node_a->age_int;
-    strcpy(temp_node.hometown, node_a->hometown);
-
-    node_a->number = node_b->number;
-    strcpy(node_a->name, node_b->name);
-    strcpy(node_a->gender, node_b->gender);
-    strcpy(node_a->age, node_b->age);
-    node_a->age_int = node_b->age_int;
-    strcpy(node_a->hometown, node_b->hometown);
-
-    node_b->number = temp_node.number;
-    strcpy(node_b->name, temp_node.name);
-    strcpy(node_b->gender, temp_node.gender);
-    strcpy(node_b->age, temp_node.age);
-    node_b->age_int = temp_node.age_int;
-    strcpy(node_b->hometown, temp_node.hometown);
-
-    return SUCCESS;
+				
+	temp_node.number = node_a->number;
+	strcpy(temp_node.name, node_a->name);
+	strcpy(temp_node.gender, node_a->gender);
+	strcpy(temp_node.age, node_a->age);
+	temp_node.age_int = node_a->age_int;
+	strcpy(temp_node.hometown, node_a->hometown);
+				
+	node_a->number = node_b->number;
+	strcpy(node_a->name, node_b->name);
+	strcpy(node_a->gender, node_b->gender);
+	strcpy(node_a->age, node_b->age);
+	node_a->age_int = node_b->age_int;
+	strcpy(node_a->hometown, node_b->hometown);
+				
+	node_b->number = temp_node.number;
+	strcpy(node_b->name, temp_node.name);
+	strcpy(node_b->gender, temp_node.gender);
+	strcpy(node_b->age, temp_node.age);
+	node_b->age_int = temp_node.age_int;
+	strcpy(node_b->hometown, temp_node.hometown);
+	
+	return SUCCESS;
 }
