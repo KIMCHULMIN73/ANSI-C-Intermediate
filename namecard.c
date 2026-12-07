@@ -5,14 +5,14 @@
  ******************************************
  **              namecard.c              **
  ******************************************
- **          kimchulmin, 2026.5          **
+ **          kimchulmin, 2026.11         **
  ******************************************/
 
 #include "./usrlib.h"
 
 #define MAX_NODE     100
 #define STR_LEN      81 
-#define LF           10
+#define LF           10    // ASCII CODE 10 'LF' is line feed, '\n'
 #define FIELD_LEN    30     
 
 /*command set*/
@@ -75,6 +75,8 @@ int main(int argc, char* argv[])
 
     number = 0;
     flag = TRUE;
+    
+    system("clear");
 
     printf ("********************************************************************\n");
     printf ("*****                                                          *****\n");
