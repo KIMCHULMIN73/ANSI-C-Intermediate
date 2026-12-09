@@ -1,6 +1,6 @@
 /******************************************
  **                                      **
- **              name card               **
+ **              nc(name card)           **
  **                                      **
  ******************************************
  **              namecard.c              **
@@ -12,10 +12,9 @@
 
 int main(int argc, char* argv[])
 {
-    int temp;
-    static int number, flag;
+    int number, flag, temp;
     char command[STR_LEN];
-    static struct node init_node = {0, "", "", "", 0, "", &init_node, &init_node};
+    struct node init_node = {0, "", "", "", 0, "", &init_node, &init_node};
     FILE *nc_file;
 
     number = 0;
@@ -30,7 +29,7 @@ int main(int argc, char* argv[])
     printf ("********************************************************************\n\n");
 
     while(flag)
-    {	
+    {
         nc_command("HR", command);
 
         switch (nc_com2int(command))
@@ -39,12 +38,12 @@ int main(int argc, char* argv[])
                           break;
 
             case INPUT  : printf("Current number of all nodes is %d\n", number);
-                          nc_input(&init_node, &number, DOWN);
+                          nc_input(&init_node, &number, DOWN_WARD);
                           break;
-			              
+
             case DELETE : printf("Current number of all nodes is %d\n", number);
                           nc_delete(&init_node, &number);
-                          nc_input(nc_renum(&init_node, &number, DOWN), &number, UP);
+                          nc_input(nc_renum(&init_node, &number, DOWN_WARD), &number, UP_WARD);
                           break;
 
             case LIST   : nc_list(&init_node);
@@ -65,7 +64,7 @@ int main(int argc, char* argv[])
                           printf("data is sorted by %s\n", command);
                           break;
                           
-            case RENUM  : nc_renum(&init_node, &number, UP);
+            case RENUM  : nc_renum(&init_node, &number, UP_WARD);
                           break;
 
             case SAVE   : printf("Input FILE name to save DB\n");
@@ -80,7 +79,7 @@ int main(int argc, char* argv[])
 
                           if(nc_file != NULL)
                               fclose(nc_file);
-			              break;
+                          break;
 
             case LOAD   : printf("Input FILE name to load DB\n");
                           nc_command("DB", command);
@@ -117,7 +116,9 @@ int nc_command(char* prompt, char *command)
     printf("%s>",prompt);
     fgets(command, STR_LEN-1, stdin);
 
-    while( *(command) != LF ) command++;
+    while( *(command) != LF )
+        command++;
+
     *command = '\0';   
 
     return SUCCESS;
@@ -127,28 +128,31 @@ int nc_com2int(char *command)
 {
     int cmd;
 
-    if ( strcmp(command,"man") == 0)            cmd = MAN;
-	
-    else if ( strcmp(command,"input") == 0)     cmd = INPUT;
-    else if ( strcmp(command,"delete") == 0)    cmd = DELETE;
-    else if ( strcmp(command,"list") == 0)      cmd = LIST;
-    else if ( strcmp(command,"seek") == 0)      cmd = SEEK;
-    else if ( strcmp(command,"sort") == 0)      cmd = SORT;
-    else if ( strcmp(command,"renum") == 0)     cmd = RENUM;
-    else if ( strcmp(command,"save") == 0)      cmd = SAVE;
-    else if ( strcmp(command,"load") == 0)      cmd = LOAD;
-    else if ( strcmp(command,"quit") == 0)      cmd = QUIT;
+    // main commands set
+    if (strcmp(command,"man") == 0)            cmd = MAN;
+    else if (strcmp(command,"input") == 0)     cmd = INPUT;
+    else if (strcmp(command,"delete") == 0)    cmd = DELETE;
+    else if (strcmp(command,"list") == 0)      cmd = LIST;
+    else if (strcmp(command,"seek") == 0)      cmd = SEEK;
+    else if (strcmp(command,"sort") == 0)      cmd = SORT;
+    else if (strcmp(command,"renum") == 0)     cmd = RENUM;
+    else if (strcmp(command,"save") == 0)      cmd = SAVE;
+    else if (strcmp(command,"load") == 0)      cmd = LOAD;
+    else if (strcmp(command,"quit") == 0)      cmd = QUIT;
 
-    else if ( strcmp(command,"number") == 0)    cmd = NUMBER;
-    else if ( strcmp(command,"name") == 0)      cmd = NAME;
-    else if ( strcmp(command,"gender") == 0)    cmd = GENDER;
-    else if ( strcmp(command,"age") == 0)       cmd = AGE;
-    else if ( strcmp(command,"hometown") == 0)  cmd = HOMETOWN;
+    // searching type commands set
+    else if (strcmp(command,"number") == 0)    cmd = NUMBER;
+    else if (strcmp(command,"name") == 0)      cmd = NAME;
+    else if (strcmp(command,"gender") == 0)    cmd = GENDER;
+    else if (strcmp(command,"age") == 0)       cmd = AGE;
+    else if (strcmp(command,"hometown") == 0)  cmd = HOMETOWN;
 
-    else if ( strcmp(command,"up") == 0)        cmd = UP;
-    else if ( strcmp(command,"down") == 0)      cmd = DOWN;
+    // searching direction commands set
+    else if (strcmp(command,"up") == 0)        cmd = UP_WARD;
+    else if (strcmp(command,"down") == 0)      cmd = DOWN_WARD;
 
-    else cmd = 2 ^ sizeof(double);
+    // default value of command
+    else cmd = DEFAULT_COMMAND;
 
     return cmd;
 }
@@ -163,7 +167,7 @@ int nc_manual(void)
     printf("\'seek\'   : to seek a node with some data in node\n");
     printf("\'sort\'   : to sort all nodes\n");
     printf("\'save\'   : to save all DB data into FILE system\n");
-    printf("\'load\'   : to load all DB data from FILE system\n");	
+    printf("\'load\'   : to load all DB data from FILE system\n");
     printf("\'quit\'   : to quit from current mode\n");
 
     return SUCCESS;
@@ -176,20 +180,20 @@ int nc_input(struct node *this_node, int *number, int delete_flag)
     struct node *i_node;
     static struct node *j_node;
 
-    if(delete_flag == UP)
+    if(delete_flag == UP_WARD)
     {
         flag = FALSE;
         j_node = this_node;
     }
-    else if(delete_flag == DOWN)
+    else if(delete_flag == DOWN_WARD)
         flag = TRUE;
 
-    if( *number > DOWN )
+    if( *number > DOWN_WARD )
         count = *number;
     else
     {
         count = 0;
-        limit = abs(*number - DOWN);
+        limit = abs(*number - DOWN_WARD);
     }
 
     while(flag)
@@ -207,7 +211,7 @@ int nc_input(struct node *this_node, int *number, int delete_flag)
         j_node = i_node->this;
         count++; 
 
-        if( *number > DOWN )
+        if( *number > DOWN_WARD )
         {
             i_node->number = count;
             nc_command("DB_name", i_node->name);
@@ -343,9 +347,6 @@ int nc_delete(struct node *this_node, int *number)
     return SUCCESS;
 }
 
-
-//----------------------------------------------------------------------------------------------------------------
-
 int nc_list(struct node *this_node)
 {
 	int i;
@@ -403,7 +404,7 @@ int nc_sort(struct node *this_node, int *number, int fieldname)
 	printf("Input \'up\' or \'down\' to sort direction\n");
     nc_command("DB", command);
 
-    nc_input(sort_node(this_node, number, fieldname, nc_com2int(command)), number, UP);
+    nc_input(sort_node(this_node, number, fieldname, nc_com2int(command)), number, UP_WARD);
 
 	return SUCCESS;
 }
@@ -416,7 +417,7 @@ struct node *nc_renum(struct node *this_node, int *number, int flag)
 	count = 0;
 	
 	for( i_node = this_node->prev ; i_node->this != this_node->this ; i_node = i_node->prev ) {
-	    if (flag == UP) i_node->number = ++count;
+	    if (flag == UP_WARD) i_node->number = ++count;
 	    rtn_node = i_node;
 	}
 	      
@@ -464,9 +465,9 @@ int nc_load (FILE *nc_file, struct node *this_node, int *number)
     
     if ( temp != *number ) {
 		printf("# of nodes from FILE : %dEA , but that in memory : %dEA\n", temp, *number);
-		temp = DOWN - temp;
+		temp = DOWN_WARD - temp;
 		nc_quit(this_node);
-        nc_input(this_node, &temp, DOWN);
+        nc_input(this_node, &temp, DOWN_WARD);
         *number = temp;
 	}
     else {
@@ -559,12 +560,12 @@ int sort_condition(struct node *i_node, struct node *j_node, int fieldname, int 
 	int condition;
 	
 	switch (fieldname) { 
-	    case NUMBER		: if(direction == UP)
+	    case NUMBER		: if(direction == UP_WARD)
 	                      {
 							  if(i_node->number > j_node->number) condition = TRUE;
 							  else condition = FALSE;
 						  }
-				          else if(direction == DOWN)
+				          else if(direction == DOWN_WARD)
 				          {
 					          if(i_node->number < j_node->number) condition = TRUE;
 					          else condition = FALSE;
@@ -573,12 +574,12 @@ int sort_condition(struct node *i_node, struct node *j_node, int fieldname, int 
 	      
 		                  break;
 	                      
-        case NAME		: if(direction == UP)
+        case NAME		: if(direction == UP_WARD)
 	                      {
 							  if(strcmp(i_node->name, j_node->name) > 0) condition = TRUE;
 							  else condition = FALSE;
 						  }
-				          else if(direction == DOWN)
+				          else if(direction == DOWN_WARD)
 				          {
 					          if(strcmp(i_node->name, j_node->name) < 0) condition = TRUE;
 					          else condition = FALSE;
@@ -587,12 +588,12 @@ int sort_condition(struct node *i_node, struct node *j_node, int fieldname, int 
 	                                
 	                      break;
 	                      
-	    case GENDER		: if(direction == UP)
+	    case GENDER		: if(direction == UP_WARD)
 	                      {
 							  if(strcmp(i_node->gender, j_node->gender) > 0) condition = TRUE;
 							  else condition = FALSE;
 						  }
-				          else if(direction == DOWN)
+				          else if(direction == DOWN_WARD)
 				          {
 					          if(strcmp(i_node->gender, j_node->gender) < 0) condition = TRUE;
 					          else condition = FALSE;
@@ -601,12 +602,12 @@ int sort_condition(struct node *i_node, struct node *j_node, int fieldname, int 
 				          
 	                      break;
 	                      
-	    case AGE		: if(direction == UP)
+	    case AGE		: if(direction == UP_WARD)
 	                      {
 							  if(strcmp(i_node->age, j_node->age) > 0) condition = TRUE;
 							  else condition = FALSE;
 						  }
-				          else if(direction == DOWN)
+				          else if(direction == DOWN_WARD)
 				          {
 					          if(strcmp(i_node->age, j_node->age) < 0) condition = TRUE;
 					          else condition = FALSE;
@@ -615,12 +616,12 @@ int sort_condition(struct node *i_node, struct node *j_node, int fieldname, int 
 	                     
 	                      break;
 	                      
-	    case HOMETOWN	: if(direction == UP)
+	    case HOMETOWN	: if(direction == UP_WARD)
 	                      {
 							  if(strcmp(i_node->hometown, j_node->hometown) > 0) condition = TRUE;
 							  else condition = FALSE;
 						  }
-				          else if(direction == DOWN)
+				          else if(direction == DOWN_WARD)
 				          {
 					          if(strcmp(i_node->hometown, j_node->hometown) < 0) condition = TRUE;
 					          else condition = FALSE;

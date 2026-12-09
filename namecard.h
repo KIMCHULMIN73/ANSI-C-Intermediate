@@ -1,6 +1,6 @@
 /******************************************
  **                                      **
- **              name card               **
+ **              nc(name card)           **
  **                                      **
  ******************************************
  **              namecard.h              **
@@ -11,28 +11,36 @@
 #include "./usrlib.h"
 
 #define MAX_NODE     100
-#define STR_LEN      80 
-#define LF           10    // ASCII CODE 10 'LF' is line feed, '\n'
-#define FIELD_LEN    30     
+#define STR_LEN      (80+1)    // '+1' is needed to write '\n' into buffer
+#define LF           10        // ASCII CODE 10 'LF' is line feed, '\n'
+#define FIELD_LEN    30
+#define COMMAND_BASE       100
 
-/*command set*/
-#define MAN        0       // manual
-#define INPUT      1
-#define DELETE     2
-#define LIST       3
-#define SEEK       4
-#define SORT       5
-#define RENUM      6
-#define SAVE       7
-#define LOAD       8
-#define QUIT       99
+/* main commands set */
+#define MAN                1    // command to show user manual page
+#define INPUT              2
+#define DELETE             3
+#define LIST               4
+#define SEEK               5
+#define SORT               6
+#define RENUM              7
+#define SAVE               8
+#define LOAD               9
+#define QUIT               99
 
-/*search type*/
-#define NUMBER      1
-#define NAME        2
-#define GENDER      3
-#define AGE         4
-#define HOMETOWN    5
+/* searching type commands set */
+#define NUMBER             (COMMAND_BASE+1)
+#define NAME               (COMMAND_BASE+2)
+#define GENDER             (COMMAND_BASE+3)
+#define AGE                (COMMAND_BASE+4)
+#define HOMETOWN           (COMMAND_BASE+5)
+
+/* searching direction commands set */
+#define UP_WARD            ((COMMAND_BASE*2)+1)
+#define DOWN_WARD          ((COMMAND_BASE*2)+2)
+
+/*default command */
+#define DEFAULT_COMMAND    999
 
 struct node
 {
